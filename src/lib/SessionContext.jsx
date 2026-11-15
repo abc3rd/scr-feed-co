@@ -3,7 +3,7 @@ import { api, clearSession, onAuthLost } from '@/lib/api';
 import { useAuth } from '@/lib/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 
-const SessionContext = createContext(null);
+const SessionContext = createContext({ status: 'loading', customer: null, error: '', applyMe: () => {}, signOut: () => {}, retry: () => {} });
 export function SessionProvider({ children }) {
   const { isAuthenticated, isLoadingAuth, authChecked } = useAuth();
   const queryClient = useQueryClient();
