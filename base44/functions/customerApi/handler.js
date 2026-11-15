@@ -1,5 +1,11 @@
 const STORES = ['LaBelle', 'Fort Myers'];
 const TERMINAL = ['Done', 'Cancelled'];
+const SLOTS = [
+  { id: '08-10', label: '8:00–10:00 AM', starsOnly: true },
+  { id: '10-12', label: '10:00 AM–12:00 PM', starsOnly: false },
+  { id: '12-14', label: '12:00–2:00 PM', starsOnly: false },
+  { id: '14-16', label: '2:00–4:00 PM', starsOnly: false },
+];
 class ApiFailure extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
@@ -149,6 +155,48 @@ export function createCustomerHandler({ createClient }) {
         const last = orders[0] || null;
         return respond({ member: customer(user, profile), lastOrder: last,
           reorder: last ? { location: last.location, lines: last.lines || [] } : null });
+      }
+      if (action === 'deliveries') {
+        if (user.role !== 'admin') fail(403, 'Staff access is required.');
+        const [orders, profiles] = await Promise.all([
+          admin.entities.Order.filter({ fulfillment: 'delivery' }, '-created_date', 500),
+          admin.entities.CustomerProfile.list('-created_date', 500),
+        ]);
+        const byUser = new Map(profiles.map((p) => [p.user_id, p]));
+        const list = orders.filter((o) => !TERMINAL.includes(o.status)).map((o) => {
+          const p = byUser.get(o.user_id) || null;
+          return {
+            id: o.id, user_id: o.user_id, status: o.status, location: o.location,
+            date: o.date || null, delivery_slot: o.delivery_slot || null, lines: o.lines || [],
+            customer: p
+              ? { name: `${p.firstName} ${p.lastName}`.trim(), memberTier: p.memberTier || 'standard' }
+              : { name: 'Unknown customer', memberTier: 'standard' },
+          };
+        });
+        return respond({ deliveries: list, slots: SLOTS });
+      }
+      if (action === 'scheduleDelivery') {
+        if (user.role !== 'admin') fail(403, 'Staff access is required.');
+        const id = text(input.id, 128);
+        if (!/^[a-zA-Z0-9_-]+$/.test(id)) fail(400, 'Invalid order.');
+        const order = await admin.entities.Order.get(id);
+        if (!order || order.fulfillment !== 'delivery') fail(404, 'Delivery not found.');
+        const date = text(input.date, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fail(400, 'Choose a valid delivery date.');
+        const slot = SLOTS.find((s) => s.id === text(input.delivery_slot, 16));
+        if (!slot) fail(400, 'Choose a valid time slot.');
+        await admin.entities.Order.update(id, { date, delivery_slot: slot.id });
+        return respond({ scheduled: true });
+      }
+      if (action === 'setMemberTier') {
+        if (user.role !== 'admin') fail(403, 'Staff access is required.');
+        const userId = text(input.user_id, 128);
+        if (!/^[a-zA-Z0-9_-]+$/.test(userId)) fail(400, 'Invalid customer.');
+        const tier = input.memberTier === 'stars' ? 'stars' : 'standard';
+        const profile = await profileFor(admin, { id: userId });
+        if (!profile) fail(404, 'Customer profile not found.');
+        await admin.entities.CustomerProfile.update(profile.id, { memberTier: tier });
+        return respond({ updated: true, memberTier: tier });
       }
       fail(400, 'Unknown request.');
     } catch (error) {

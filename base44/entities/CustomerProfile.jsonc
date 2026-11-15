@@ -34,6 +34,18 @@
         "type": "string"
       },
       "maxItems": 100
+    },
+    "memberTier": {
+      "type": "string",
+      "enum": [
+        "standard",
+        "stars"
+      ],
+      "default": "standard",
+      "enumColors": [
+        "gray",
+        "yellow"
+      ]
     }
   },
   "required": [

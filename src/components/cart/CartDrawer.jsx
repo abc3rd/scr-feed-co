@@ -5,26 +5,21 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "
 import CartLine from "@/components/cart/CartLine";
 import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
 import { api } from "@/lib/api";
-import { tomorrowISO } from "@/lib/format";
 
 export default function CartDrawer({ open, onOpenChange, items, cart, location, onPlaced, checkoutEnabled = false }) {
   const navigate = useNavigate();
   const [fulfillment, setFulfillment] = useState("pickup");
-  const [date, setDate] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const valid =
-    items.length > 0 &&
-    items.every((i) => i.qty >= 1 && i.qty <= i.available) &&
-    (fulfillment === "pickup" || (date && date >= tomorrowISO()));
+  const valid = items.length > 0 && items.every((i) => i.qty >= 1 && i.qty <= i.available);
 
   const placeHold = async () => {
     setBusy(true);
     setError("");
     try {
       const res = await api.placeHold({
-        location, fulfillment, deliveryDate: fulfillment === "delivery" ? date : null,
+        location, fulfillment,
         lines: items.map((i) => ({ sku: i.sku, qty: i.qty })),
       });
       if (res.needsCard) navigate("/card");
@@ -52,7 +47,7 @@ export default function CartDrawer({ open, onOpenChange, items, cart, location, 
             <p className="py-8 text-center text-muted-foreground">Your cart is empty.</p>
           )}
           <div className="mt-4">
-            <FulfillmentPicker value={fulfillment} onChange={setFulfillment} date={date} onDate={setDate} />
+            <FulfillmentPicker value={fulfillment} onChange={setFulfillment} />
           </div>
           <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
             Online checkout is currently unavailable. Your cart is saved while the store connects its payment service.

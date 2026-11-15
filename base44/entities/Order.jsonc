@@ -33,7 +33,14 @@
       ]
     },
     "date": {
-      "type": "string"
+      "type": "string",
+      "format": "date"
+    },
+    "delivery_slot": {
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "holdAmount": {
       "type": [

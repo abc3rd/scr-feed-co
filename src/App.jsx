@@ -23,6 +23,7 @@ import OrderDetail from '@/pages/OrderDetail';
 import Yard from '@/pages/Yard';
 import ScanQr from '@/pages/ScanQr';
 import PaymentStatus from '@/pages/PaymentStatus';
+import Deliveries from '@/pages/Deliveries';
 const SitePerformance = lazy(() => import("@/pages/SitePerformance"));
 import Profile from '@/pages/Profile';
 import AppShell from '@/components/layout/AppShell';
@@ -92,6 +93,7 @@ const AuthenticatedApp = () => {
           <Route path="/scan" element={<ScanQr />} />
           <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
             <Route path="/seo" element={<Suspense fallback={<div className="fixed inset-0 flex items-center justify-center"><div className="w-8 h-8 border-4 border-border border-t-foreground rounded-full animate-spin" /></div>}><SitePerformance /></Suspense>} />
+            <Route path="/deliveries" element={<Deliveries />} />
           </Route>
           <Route element={<CustomerGate />}>
             <Route path="/" element={<Dashboard />} />

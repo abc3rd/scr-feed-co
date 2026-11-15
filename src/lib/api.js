@@ -64,4 +64,7 @@ export const api = {
   optIn: (data) => invoke('saveConsent', data),
   getMemberByQr: (token) => invoke('member', { token }),
   getMyQr: () => invoke('myQr'),
+  getDeliveries: () => invoke('deliveries'),
+  scheduleDelivery: (id, date, delivery_slot) => invoke('scheduleDelivery', { id, date, delivery_slot }),
+  setMemberTier: (user_id, memberTier) => invoke('setMemberTier', { user_id, memberTier }),
 };
