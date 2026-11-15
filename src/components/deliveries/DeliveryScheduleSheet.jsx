@@ -11,7 +11,8 @@ export default function DeliveryScheduleSheet({ open, onOpenChange, delivery, sl
   useEffect(() => {
     if (delivery) {
       setDate(delivery.date || tomorrowISO());
-      setSlotId(delivery.delivery_slot || "");
+      const isStars = delivery.customer.memberTier === "stars";
+      setSlotId(delivery.delivery_slot || (isStars ? "08-10" : ""));
     }
   }, [delivery]);
 

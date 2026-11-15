@@ -198,6 +198,23 @@ export function createCustomerHandler({ createClient }) {
         await admin.entities.CustomerProfile.update(profile.id, { memberTier: tier });
         return respond({ updated: true, memberTier: tier });
       }
+      if (action === 'autoScheduleStars') {
+        if (user.role !== 'admin') fail(403, 'Staff access is required.');
+        const [orders, profiles] = await Promise.all([
+          admin.entities.Order.list('-created_date', 500),
+          admin.entities.CustomerProfile.list('-created_date', 500),
+        ]);
+        const byUser = new Map(profiles.map((p) => [p.user_id, p]));
+        const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+        const updates = orders
+          .filter((o) => !TERMINAL.includes(o.status) && !o.date)
+          .map((o) => {
+            const isStars = byUser.get(o.user_id)?.memberTier === 'stars';
+            return { id: o.id, date: tomorrow, delivery_slot: isStars ? '08-10' : '10-12' };
+          });
+        if (updates.length) await admin.entities.Order.bulkUpdate(updates);
+        return respond({ assigned: updates.length });
+      }
       fail(400, 'Unknown request.');
     } catch (error) {
       if (error instanceof ApiFailure) return respond({ error: error.message }, error.status);

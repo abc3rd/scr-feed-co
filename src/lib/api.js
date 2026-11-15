@@ -66,5 +66,6 @@ export const api = {
   getMyQr: () => invoke('myQr'),
   getDeliveries: () => invoke('deliveries'),
   scheduleDelivery: (id, date, delivery_slot) => invoke('scheduleDelivery', { id, date, delivery_slot }),
+  autoScheduleStars: () => invoke('autoScheduleStars'),
   setMemberTier: (user_id, memberTier) => invoke('setMemberTier', { user_id, memberTier }),
 };

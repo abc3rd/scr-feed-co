@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Star, Clock, ChevronRight, Truck } from "lucide-react";
+import { Star, Clock, ChevronRight, Truck, Zap, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/AuthContext";
 import { formatDate } from "@/lib/format";
@@ -23,6 +23,7 @@ export default function Deliveries() {
   const queryClient = useQueryClient();
   const [store, setStore] = useState("all");
   const [scheduling, setScheduling] = useState(null);
+  const [autoBusy, setAutoBusy] = useState(false);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["deliveries"],
@@ -63,6 +64,19 @@ export default function Deliveries() {
     setScheduling(null);
     queryClient.invalidateQueries({ queryKey: ["deliveries"] });
     toast({ title: "Delivery scheduled" });
+  };
+
+  const autoAssign = async () => {
+    setAutoBusy(true);
+    try {
+      const res = await api.autoScheduleStars();
+      queryClient.invalidateQueries({ queryKey: ["deliveries"] });
+      toast({ title: `${res.assigned} order${res.assigned === 1 ? "" : "s"} auto-assigned`, description: "Stars Club members get the next available slot." });
+    } catch (e) {
+      toast({ title: "Couldn't auto-assign", description: e.message });
+    } finally {
+      setAutoBusy(false);
+    }
   };
 
   const itemCount = (d) => (d.lines || []).reduce((n, l) => n + (l.qty || 0), 0);
@@ -137,7 +151,18 @@ export default function Deliveries() {
         <div className="mt-5 space-y-8">
           {unscheduled.length > 0 && (
             <section>
-              <h2 className="font-heading text-2xl tracking-wide mb-3">Unscheduled · {unscheduled.length}</h2>
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <h2 className="font-heading text-2xl tracking-wide">Unscheduled · {unscheduled.length}</h2>
+                <button
+                  type="button"
+                  onClick={autoAssign}
+                  disabled={autoBusy}
+                  className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-bold disabled:opacity-50"
+                >
+                  {autoBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Zap className="h-4 w-4" aria-hidden="true" />}
+                  Auto-assign priority
+                </button>
+              </div>
               <ul className="space-y-3">
                 {unscheduled.map((d) => <Row key={d.id} d={d} />)}
               </ul>
