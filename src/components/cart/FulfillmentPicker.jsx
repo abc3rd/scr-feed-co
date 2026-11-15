@@ -19,11 +19,11 @@ export default function FulfillmentPicker({ value, onChange }) {
           </button>
         ))}
       </div>
-      {value === "delivery" && (
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          The store schedules all deliveries. We'll confirm your delivery date and route after you place your hold.
-        </p>
-      )}
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        {value === "delivery"
+          ? "The store schedules all deliveries. SCR Stars Club members get the next available slot."
+          : "The store verifies stock at your location and assigns a pickup time. SCR Stars Club members get the next available time."}
+      </p>
     </div>
   );
 }

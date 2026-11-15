@@ -38,7 +38,9 @@ export default function DeliveryScheduleSheet({ open, onOpenChange, delivery, sl
       >
         <div className="max-w-xl mx-auto">
           <SheetHeader className="text-left">
-            <SheetTitle className="font-heading text-4xl tracking-wide font-normal">Schedule delivery</SheetTitle>
+            <SheetTitle className="font-heading text-4xl tracking-wide font-normal">
+              {delivery.fulfillment === "pickup" ? "Schedule pickup" : "Schedule delivery"}
+            </SheetTitle>
             <SheetDescription>{delivery.customer.name} · {delivery.location}</SheetDescription>
           </SheetHeader>
 

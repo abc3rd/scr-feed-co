@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Loader2, RotateCcw } from "lucide-react";
+import { Loader2, RotateCcw, Star, CheckCircle2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { setPendingReorder } from "@/lib/deepLink";
 import StatusChip from "@/components/dashboard/StatusChip";
@@ -31,6 +31,7 @@ export default function MemberLanding() {
   };
 
   const last = data?.lastOrder;
+  const isStars = data?.member?.memberTier === "stars";
 
   return (
     <div className="min-h-screen bg-background">
@@ -52,13 +53,24 @@ export default function MemberLanding() {
           </div>
         ) : (
           <>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">SCR Feed Co.</p>
+            <div className="flex items-center gap-2 text-primary">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              <p className="text-xs font-semibold uppercase tracking-[0.2em]">Scan successful</p>
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mt-4">Quick Reorder</p>
             <h1 className="font-heading text-5xl leading-none mt-2">
               Welcome back{data.member.firstName ? `, ${data.member.firstName}` : ""}.
             </h1>
             <p className="text-muted-foreground mt-2">
-              Scanned from the barn — here's your last order at {data.member.preferredStore}.
+              Here's your last order at {data.member.preferredStore}. One tap loads it into your cart.
             </p>
+
+            {isStars && (
+              <div className="mt-4 flex items-center gap-2 rounded-2xl bg-yellow-300/30 border border-yellow-400/50 px-4 py-3">
+                <Star className="h-4 w-4 text-foreground" aria-hidden="true" />
+                <p className="text-sm font-semibold">SCR Stars Club — you get the next available delivery or pickup time.</p>
+              </div>
+            )}
 
             {last ? (
               <div className="mt-6 rounded-2xl bg-card border border-border p-5">
@@ -86,10 +98,10 @@ export default function MemberLanding() {
                   className="mt-5 w-full h-14 rounded-2xl bg-primary text-primary-foreground text-lg font-bold flex items-center justify-center gap-2"
                 >
                   <RotateCcw className="h-5 w-5" aria-hidden="true" />
-                  Reorder these items
+                  Quick Reorder
                 </button>
                 <p className="text-xs text-muted-foreground mt-2 text-center">
-                  We'll load them into your cart — sign in if needed to place the hold.
+                  We'll load these into your cart. The store schedules delivery and pickup — Stars Club gets the next available time.
                 </p>
               </div>
             ) : (

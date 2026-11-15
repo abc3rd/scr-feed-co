@@ -20,7 +20,7 @@ export default function BottomNav() {
   const location = useLocation();
   const { isAuthenticated, user } = useAuth();
   const tabs = isAuthenticated
-    ? [...CUSTOMER_TABS, ...ADMIN_TABS, ...(user?.role === "admin" ? [{ to: "/deliveries", label: "Routes", icon: Truck }] : [])]
+    ? [...CUSTOMER_TABS, ...ADMIN_TABS, ...(user?.role === "admin" ? [{ to: "/deliveries", label: "Schedule", icon: Truck }] : [])]
     : CUSTOMER_TABS;
   const activeTab = tabForPath(location.pathname);
   const lastTap = useRef(0);

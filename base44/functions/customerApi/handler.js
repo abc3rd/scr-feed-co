@@ -153,13 +153,13 @@ export function createCustomerHandler({ createClient }) {
         if (input.token !== await memberToken(user.id)) fail(404, 'This QR is not linked to your account.');
         const orders = await admin.entities.Order.filter({ user_id: user.id }, '-created_date', 1);
         const last = orders[0] || null;
-        return respond({ member: customer(user, profile), lastOrder: last,
+        return respond({ member: { ...customer(user, profile), memberTier: profile?.memberTier || 'standard' }, lastOrder: last,
           reorder: last ? { location: last.location, lines: last.lines || [] } : null });
       }
       if (action === 'deliveries') {
         if (user.role !== 'admin') fail(403, 'Staff access is required.');
         const [orders, profiles] = await Promise.all([
-          admin.entities.Order.filter({ fulfillment: 'delivery' }, '-created_date', 500),
+          admin.entities.Order.list('-created_date', 500),
           admin.entities.CustomerProfile.list('-created_date', 500),
         ]);
         const byUser = new Map(profiles.map((p) => [p.user_id, p]));
@@ -167,7 +167,7 @@ export function createCustomerHandler({ createClient }) {
           const p = byUser.get(o.user_id) || null;
           return {
             id: o.id, user_id: o.user_id, status: o.status, location: o.location,
-            date: o.date || null, delivery_slot: o.delivery_slot || null, lines: o.lines || [],
+            fulfillment: o.fulfillment, date: o.date || null, delivery_slot: o.delivery_slot || null, lines: o.lines || [],
             customer: p
               ? { name: `${p.firstName} ${p.lastName}`.trim(), memberTier: p.memberTier || 'standard' }
               : { name: 'Unknown customer', memberTier: 'standard' },
@@ -180,7 +180,7 @@ export function createCustomerHandler({ createClient }) {
         const id = text(input.id, 128);
         if (!/^[a-zA-Z0-9_-]+$/.test(id)) fail(400, 'Invalid order.');
         const order = await admin.entities.Order.get(id);
-        if (!order || order.fulfillment !== 'delivery') fail(404, 'Delivery not found.');
+        if (!order) fail(404, 'Order not found.');
         const date = text(input.date, 10);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fail(400, 'Choose a valid delivery date.');
         const slot = SLOTS.find((s) => s.id === text(input.delivery_slot, 16));

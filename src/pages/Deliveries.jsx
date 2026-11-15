@@ -88,7 +88,7 @@ export default function Deliveries() {
             </button>
           </div>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {d.location} · {itemCount(d)} item{itemCount(d) === 1 ? "" : "s"}
+            {d.location} · {d.fulfillment === "delivery" ? "Delivery" : "Pickup"} · {itemCount(d)} item{itemCount(d) === 1 ? "" : "s"}
           </p>
         </div>
         <button
@@ -111,7 +111,7 @@ export default function Deliveries() {
 
   return (
     <div>
-      <BackHeader title="Deliveries" />
+      <BackHeader title="Scheduling" />
       <div className="flex gap-1 p-1 rounded-2xl bg-secondary mt-2">
         {STORE_FILTERS.map(([key, label]) => (
           <button
