@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from 'react-router-dom';
 import { Loader2, Sprout } from "lucide-react";
 import { api } from "@/lib/api";
+import { base44 } from "@/api/base44Client";
 import { formatPhone } from "@/lib/format";
 import AssistantChat from "@/components/assistant/AssistantChat";
 
@@ -22,6 +23,7 @@ export default function Join() {
     setError("");
     try {
       await api.optIn({ phone, email: email.trim(), smsConsent, emailConsent, source: src || "qr" });
+      base44.analytics.track({ eventName: "customer_registered" });
       setStep("chat");
     } catch (err) {
       setError(err.message);

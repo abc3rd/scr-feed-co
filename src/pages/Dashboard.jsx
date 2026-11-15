@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { CreditCard, Sparkles } from "lucide-react";
 import { api, STORES } from "@/lib/api";
+import { base44 } from "@/api/base44Client";
 import { indexProducts } from "@/lib/format";
 import { readPendingAdd, readPendingReorder, clearPendingReorder } from "@/lib/deepLink";
 import { useSession } from "@/lib/SessionContext";
@@ -55,6 +56,7 @@ export default function Dashboard() {
   usePendingAdd(data, productIndex, cart.add, () => setCartOpen(true));
 
   const onPlaced = (order) => {
+    base44.analytics.track({ eventName: "order_placed" });
     cart.clear();
     setCartOpen(false);
     setPlaced(order);
