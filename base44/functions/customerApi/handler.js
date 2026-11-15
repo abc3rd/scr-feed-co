@@ -168,12 +168,27 @@ export function createCustomerHandler({ createClient }) {
           return {
             id: o.id, user_id: o.user_id, status: o.status, location: o.location,
             fulfillment: o.fulfillment, date: o.date || null, delivery_slot: o.delivery_slot || null, lines: o.lines || [],
+            assigned_by: o.assigned_by || null, assigned_at: o.assigned_at || null,
             customer: p
               ? { name: `${p.firstName} ${p.lastName}`.trim(), memberTier: p.memberTier || 'standard' }
               : { name: 'Unknown customer', memberTier: 'standard' },
           };
         });
-        return respond({ deliveries: list, slots: SLOTS });
+        const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        const stats = { autoDeliveries: 0, autoPickups: 0, staffDeliveries: 0, staffPickups: 0 };
+        for (const o of orders) {
+          if (!o.assigned_at || !o.assigned_by) continue;
+          const assignedDate = new Date(o.assigned_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+          if (assignedDate !== today) continue;
+          if (o.assigned_by === 'auto') {
+            if (o.fulfillment === 'delivery') stats.autoDeliveries++;
+            else stats.autoPickups++;
+          } else if (o.assigned_by === 'staff') {
+            if (o.fulfillment === 'delivery') stats.staffDeliveries++;
+            else stats.staffPickups++;
+          }
+        }
+        return respond({ deliveries: list, slots: SLOTS, stats });
       }
       if (action === 'scheduleDelivery') {
         if (user.role !== 'admin') fail(403, 'Staff access is required.');
@@ -185,7 +200,7 @@ export function createCustomerHandler({ createClient }) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fail(400, 'Choose a valid delivery date.');
         const slot = SLOTS.find((s) => s.id === text(input.delivery_slot, 16));
         if (!slot) fail(400, 'Choose a valid time slot.');
-        await admin.entities.Order.update(id, { date, delivery_slot: slot.id });
+        await admin.entities.Order.update(id, { date, delivery_slot: slot.id, assigned_by: 'staff', assigned_at: new Date().toISOString() });
         return respond({ scheduled: true });
       }
       if (action === 'setMemberTier') {
@@ -206,11 +221,12 @@ export function createCustomerHandler({ createClient }) {
         ]);
         const byUser = new Map(profiles.map((p) => [p.user_id, p]));
         const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+        const nowISO = new Date().toISOString();
         const updates = orders
           .filter((o) => !TERMINAL.includes(o.status) && !o.date)
           .map((o) => {
             const isStars = byUser.get(o.user_id)?.memberTier === 'stars';
-            return { id: o.id, date: tomorrow, delivery_slot: isStars ? '08-10' : '10-12' };
+            return { id: o.id, date: tomorrow, delivery_slot: isStars ? '08-10' : '10-12', assigned_by: 'auto', assigned_at: nowISO };
           });
         if (updates.length) await admin.entities.Order.bulkUpdate(updates);
         return respond({ assigned: updates.length });

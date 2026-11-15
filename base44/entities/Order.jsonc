@@ -60,6 +60,23 @@
         "null"
       ]
     },
+    "assigned_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "auto",
+        "staff"
+      ]
+    },
+    "assigned_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
     "lines": {
       "type": "array",
       "items": {

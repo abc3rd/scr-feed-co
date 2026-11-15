@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { formatDate } from "@/lib/format";
 import BackHeader from "@/components/layout/BackHeader";
 import DeliveryScheduleSheet from "@/components/deliveries/DeliveryScheduleSheet";
+import DeliveryScoreboard from "@/components/deliveries/DeliveryScoreboard";
 import { useToast } from "@/components/ui/use-toast";
 
 const STORE_FILTERS = [["all", "All"], ["LaBelle", "LaBelle"], ["Fort Myers", "Fort Myers"]];
@@ -140,6 +141,8 @@ export default function Deliveries() {
           </button>
         ))}
       </div>
+
+      {data?.stats && <DeliveryScoreboard stats={data.stats} />}
 
       {isLoading ? (
         <p role="status" className="py-10 text-center text-muted-foreground">Loading deliveries…</p>
