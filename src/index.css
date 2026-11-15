@@ -108,4 +108,17 @@
     -webkit-user-select: none;
     user-select: none;
   }
+
+  @media (max-width: 767px) {
+    html, body, ul, ol {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    ul::-webkit-scrollbar,
+    ol::-webkit-scrollbar {
+      display: none;
+    }
+  }
 }

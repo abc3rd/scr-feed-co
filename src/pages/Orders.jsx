@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { ClipboardCheck, X } from "lucide-react";
 import { api, STORES } from "@/lib/api";
 import { indexProducts } from "@/lib/format";
@@ -9,9 +9,12 @@ import { useSession } from "@/lib/SessionContext";
 import OrdersSection from "@/components/dashboard/OrdersSection";
 import PastOrderPicker from "@/components/orders/PastOrderPicker";
 import BulkAddBar from "@/components/orders/BulkAddBar";
+import PullToRefresh from "@/components/dashboard/PullToRefresh";
 
 export default function Orders() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const handleRefresh = async () => { await queryClient.invalidateQueries({ queryKey: ["dashboard"] }); };
   const { customer } = useSession();
   const store = customer?.preferredStore || STORES[0];
   const [selecting, setSelecting] = useState(false);
@@ -64,6 +67,7 @@ export default function Orders() {
   };
 
   return (
+    <PullToRefresh onRefresh={handleRefresh}>
     <div className="pt-4 space-y-8">
       <div className="flex items-end justify-between gap-3">
         <div>
@@ -104,5 +108,6 @@ export default function Orders() {
         <BulkAddBar count={addable.length} note={note} onAdd={addToCart} />
       )}
     </div>
+    </PullToRefresh>
   );
 }

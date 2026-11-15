@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/format";
 import BackHeader from "@/components/layout/BackHeader";
 import DeliveryScheduleSheet from "@/components/deliveries/DeliveryScheduleSheet";
 import DeliveryScoreboard from "@/components/deliveries/DeliveryScoreboard";
+import PullToRefresh from "@/components/dashboard/PullToRefresh";
 import { useToast } from "@/components/ui/use-toast";
 
 const STORE_FILTERS = [["all", "All"], ["LaBelle", "LaBelle"], ["Fort Myers", "Fort Myers"]];
@@ -80,6 +81,8 @@ export default function Deliveries() {
     }
   };
 
+  const handleRefresh = async () => { await queryClient.invalidateQueries({ queryKey: ["deliveries"] }); };
+
   const itemCount = (d) => (d.lines || []).reduce((n, l) => n + (l.qty || 0), 0);
 
   const Row = ({ d }) => (
@@ -125,6 +128,7 @@ export default function Deliveries() {
   );
 
   return (
+    <PullToRefresh onRefresh={handleRefresh}>
     <div>
       <BackHeader title="Scheduling" />
       <div className="flex gap-1 p-1 rounded-2xl bg-secondary mt-2">
@@ -193,5 +197,6 @@ export default function Deliveries() {
         onConfirm={onScheduled}
       />
     </div>
+    </PullToRefresh>
   );
 }
