@@ -1,4 +1,5 @@
 import { base44 } from '@/api/base44Client';
+import { shopifyInventory } from '@/functions/shopifyInventory';
 
 export const STORES = ['LaBelle', 'Fort Myers'];
 let authLostHandler = null;
@@ -22,10 +23,40 @@ async function invoke(action, input = {}) {
     throw new ApiError(error.response?.data?.error || 'The store service is unavailable. Please try again.', status);
   }
 }
+
+// Shopify inventory is cached briefly so repeated dashboard loads don't re-fetch.
+let stockCache = { at: 0, data: null };
+async function shopifyStock() {
+  const now = Date.now();
+  if (stockCache.data && now - stockCache.at < 60000) return stockCache.data;
+  try {
+    const res = await shopifyInventory({});
+    stockCache = { at: now, data: res.data?.configured ? res.data.stock : null };
+  } catch {
+    stockCache = { at: now, data: null };
+  }
+  return stockCache.data;
+}
+
+// Overlays live Shopify stock onto the catalog when available; leaves the catalog
+// untouched if Shopify isn't configured or the store name doesn't match a location.
+async function withLiveStock(data) {
+  const stock = await shopifyStock();
+  const bySku = stock && stock[data.location];
+  if (!bySku) return data;
+  const map = (p) => (bySku[p.sku] == null ? p : { ...p, available: bySku[p.sku] });
+  return {
+    ...data,
+    orderAgain: (data.orderAgain || []).map(map),
+    favorites: (data.favorites || []).map(map),
+    categories: (data.categories || []).map((c) => ({ ...c, products: (c.products || []).map(map) })),
+  };
+}
+
 export const api = {
   getMe: () => invoke('me'),
   updateMe: (profile) => invoke('updateProfile', profile),
-  getDashboard: (location) => invoke('dashboard', { location }),
+  getDashboard: async (location) => withLiveStock(await invoke('dashboard', { location })),
   getOrder: (id) => invoke('order', { id }),
   getYard: () => invoke('yard'),
   placeHold: (order) => invoke('checkout', order),

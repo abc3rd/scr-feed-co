@@ -21,6 +21,7 @@ import AssistantPage from '@/pages/AssistantPage';
 import DeleteAccount from '@/pages/DeleteAccount';
 import OrderDetail from '@/pages/OrderDetail';
 import Yard from '@/pages/Yard';
+import ScanQr from '@/pages/ScanQr';
 import PaymentStatus from '@/pages/PaymentStatus';
 const SitePerformance = lazy(() => import("@/pages/SitePerformance"));
 import Profile from '@/pages/Profile';
@@ -88,6 +89,7 @@ const AuthenticatedApp = () => {
         <Route element={<AppShell />}>
           <Route path="/review" element={<Navigate to="/" replace />} />
           <Route path="/yard" element={<Yard />} />
+          <Route path="/scan" element={<ScanQr />} />
           <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
             <Route path="/seo" element={<Suspense fallback={<div className="fixed inset-0 flex items-center justify-center"><div className="w-8 h-8 border-4 border-border border-t-foreground rounded-full animate-spin" /></div>}><SitePerformance /></Suspense>} />
           </Route>
