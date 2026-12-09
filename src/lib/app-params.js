@@ -1,28 +1,10 @@
-import { getAccessToken } from '@base44/sdk';
-
-const isNode = typeof window === 'undefined';
-
-const isClearAccessTokenRequested = () =>
-	!isNode && new URLSearchParams(window.location.search).get("clear_access_token") === 'true';
-
-const clearStoredAccessToken = () => {
-	window.localStorage.removeItem('base44_access_token');
-	window.localStorage.removeItem('token');
-}
-
-const getAppParams = () => {
-	if (isClearAccessTokenRequested()) {
-		clearStoredAccessToken();
-	}
-	return {
-		appId: import.meta.env.VITE_BASE44_APP_ID,
-		token: getAccessToken(),
-		functionsVersion: import.meta.env.VITE_BASE44_FUNCTIONS_VERSION,
-		appBaseUrl: isNode ? undefined : window.location.origin,
-	}
-}
-
-
+// Sovereign app params. SCR Feed Co. runs on Brad's own Supabase project;
+// there is no Base44 app id, token, or functions version anymore. Kept as a
+// module because a few call sites import it; the compat client reads its
+// connection from the VITE_SUPABASE_* env vars instead.
 export const appParams = {
-	...getAppParams()
-}
+  appId: 'scr-feed-co',
+  token: null,
+  functionsVersion: null,
+  appBaseUrl: typeof window !== 'undefined' ? window.location.origin : '',
+};

@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { base44, supabase } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,13 +9,29 @@ import AuthLayout from "@/components/AuthLayout";
 import BackHeader from "@/components/layout/BackHeader";
 
 export default function ResetPassword() {
-  const [searchParams] = useSearchParams();
-  const resetToken = searchParams.get("token");
-
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // 'checking' | 'ready' | 'invalid' — the recovery email link establishes a
+  // recovery session on this page (the Supabase client parses it on load),
+  // which replaces the old ?token= gate.
+  const [linkState, setLinkState] = useState("checking");
+
+  useEffect(() => {
+    let active = true;
+    const check = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!active) return;
+      setLinkState(data?.session ? "ready" : "invalid");
+    };
+    check();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setLinkState("ready");
+    });
+    const timer = setTimeout(check, 800);
+    return () => { active = false; clearTimeout(timer); sub?.subscription?.unsubscribe(); };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,7 +42,7 @@ export default function ResetPassword() {
     }
     setLoading(true);
     try {
-      await base44.auth.resetPassword({ resetToken, newPassword });
+      await base44.auth.resetPassword({ newPassword });
       window.location.href = "/login";
     } catch (err) {
       setError(err.message || "Failed to reset password");
@@ -35,7 +51,20 @@ export default function ResetPassword() {
     }
   };
 
-  if (!resetToken) {
+  if (linkState === "checking") {
+    return (
+      <>
+        <BackHeader title="Reset password" />
+        <AuthLayout icon={Lock} title="Checking your link" subtitle="One moment…">
+          <div className="flex justify-center py-4">
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          </div>
+        </AuthLayout>
+      </>
+    );
+  }
+
+  if (linkState === "invalid") {
     return (
       <>
         <BackHeader title="Reset password" />
@@ -50,7 +79,7 @@ export default function ResetPassword() {
           }
         >
           <p className="text-sm text-foreground text-center">
-            The link you used appears to be incomplete. Please request a new password reset email.
+            The link you used appears to be incomplete or has expired. Please request a new password reset email.
           </p>
         </AuthLayout>
       </>
